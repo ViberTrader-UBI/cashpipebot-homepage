@@ -730,6 +730,7 @@ function ingest(dst, d){
     }
   }
   if(Array.isArray(d.estRange) && d.estRange.length === 2) dst.estRange = d.estRange;  // 재구성(추정) 구간
+  if(Array.isArray(d.slEvents)) dst.slEvents = d.slEvents.filter(t => typeof t === "number" && isFinite(t));  // 손절 1건 = 동그라미 1개
 }
 
 // Fetch live data published by the bot; fall back to the values above on any failure.
@@ -825,7 +826,8 @@ function renderCard(key){
     (lang==="ko"?"시작 ":"Since ") + fmtDate(start);
   document.getElementById(ids.now).textContent =
     (lang==="ko"?"현재 ":"Now ") + fmtDate(lastDate);
-  CHARTS[key].render(d.curve, dates, d.estRange);
+  const slTs = (d.curveTs && d.curveTs.length === n && Array.isArray(d.slEvents)) ? d.slEvents : [];
+  CHARTS[key].render(d.curve, dates, d.estRange, slTs);
 }
 
 function renderTrack(){ renderCard("FRONTIER"); renderCard("FRONTIER_A"); }  /* CRUISE는 DISCONNECTED 정적카드(renderRetired) */
@@ -846,7 +848,8 @@ function makeChart(ids){
   const LINE = ids.line || "#d4b572";           // 곡선 색(기본 골드; 비활성 카드는 회색)
   const FILL = ids.fill || "212,181,114";       // 그라디언트 rgb
   const DOT  = ids.dot  || "#f1d692";
-  const S = {dates:[], data:null};
+  const S = {dates:[], data:null, sl:[], slPts:[]};
+  const SL_R = 4, SL_GAP = 10, SL_HIT = 9;     // 손절 동그라미: 반지름·쌓기 간격·마우스 판정 반경(px)
 
   function layout(){                          // (re)size canvas + compute geometry
     const dpr = window.devicePixelRatio || 1;
@@ -872,6 +875,38 @@ function makeChart(ids){
     S.frac = frac;
     S.X = i => pad.l + frac[i]*(w-pad.l-pad.r);
     S.Y = v => pad.t + (1-(v-min)/((max-min)||1))*(h-pad.t-pad.b);
+    // 손절 동그라미: 1건 = 1개. x = 시각, y = 그 시각의 곡선 높이(앞뒤 점 보간).
+    //   가까운 것끼리(x 차이 < SL_GAP) 겹치면 곡선 아래로 SL_GAP 간격으로 쌓음(바닥에 닿으면 위로).
+    S.slPts = [];
+    if (S.sl.length && ds && ds.length === n && n > 1) {
+      const t0 = ds[0].getTime(), t1 = ds[n-1].getTime(), span = (t1 - t0) || 1;
+      const pts = S.sl.map(t => Math.max(t0, Math.min(t1, t))).sort((a,b) => a-b).map(t => {   // 범위 밖은 끝으로 붙임(개수 = slCount 유지)
+        let j = 1; while (j < n - 1 && ds[j].getTime() < t) j++;
+        const ta = ds[j-1].getTime(), tb = ds[j].getTime(), r = tb > ta ? (t - ta) / (tb - ta) : 0;
+        const v = data[j-1] + (data[j] - data[j-1]) * Math.max(0, Math.min(1, r));
+        return {t, x: pad.l + ((t - t0) / span) * (w - pad.l - pad.r), y: S.Y(v)};
+      });
+      let ax = -1e9, ay = 0, kd = 0, ku = 0;
+      const yMin = pad.t + SL_R, yMax = h - pad.b - SL_R;
+      for (const p of pts) {
+        if (p.x - ax < SL_GAP) {
+          p.x = ax;
+          if (ay + (kd+1)*SL_GAP <= yMax) { kd++; p.y = ay + kd*SL_GAP; }
+          else { ku++; p.y = Math.max(yMin, ay - ku*SL_GAP); }
+        } else { ax = p.x; ay = p.y; kd = 0; ku = 0; }
+        S.slPts.push(p);
+      }
+    }
+  }
+  function drawSL(hi){                        // 희미한 속 빈 붉은 동그라미(바탕색 테두리 2px로 곡선과 분리)
+    const ctx = S.ctx;
+    S.slPts.forEach((p, i) => {
+      if (hi >= 0 && i !== hi) return;           // 강조 때는 그 하나만 덧그림(나머지는 base()에서 이미 그림)
+      ctx.beginPath(); ctx.arc(p.x, p.y, SL_R, 0, Math.PI*2);
+      ctx.fillStyle = (i === hi) ? "rgba(236,106,92,.9)" : "rgba(16,12,6,.85)"; ctx.fill();
+      ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(16,12,6,.9)"; ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = (i === hi) ? "rgba(236,106,92,1)" : "rgba(236,106,92,.6)"; ctx.stroke();
+    });
   }
   function base(){                            // redraw curve using stored geometry
     const {ctx,data,X,Y,pad,w,h} = S;
@@ -896,6 +931,7 @@ function makeChart(ids){
     const lx=X(data.length-1), ly=Y(data[data.length-1]);
     ctx.beginPath(); ctx.arc(lx,ly,4,0,Math.PI*2);
     ctx.fillStyle=DOT; ctx.fill();
+    drawSL(-1);                                 // 끝점 위에 그려서 최근 손절도 가려지지 않게
   }
   function crosshair(idx){
     base();
@@ -915,7 +951,22 @@ function makeChart(ids){
   cv.addEventListener("mousemove", e => {
     if(!S.data) return;
     const rect = cv.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    // 손절 동그라미 위면: 그 동그라미를 강조하고 'SL' + 손절 시각 표시
+    let si = -1, sb = SL_HIT * SL_HIT;
+    S.slPts.forEach((p, i) => { const q = (p.x-mx)*(p.x-mx) + (p.y-my)*(p.y-my); if (q <= sb) { sb = q; si = i; } });
+    if (si >= 0) {
+      const p = S.slPts[si];
+      base();
+      const ctx = S.ctx; ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle = "rgba(236,106,92,.5)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(p.x, S.pad.t); ctx.lineTo(p.x, S.h - S.pad.b); ctx.stroke(); ctx.restore();
+      drawSL(si);
+      tipBal.textContent = I18N[lang]["track.sl"];
+      tipDate.textContent = fmtDateTime(new Date(p.t));
+      tipBal.style.left = p.x+"px"; tipDate.style.left = p.x+"px";
+      tipBal.classList.add("show"); tipDate.classList.add("show");
+      return;
+    }
     const n = S.data.length;
     // 시간 기준 배치이므로 index 역산이 아니라 x위치가 가장 가까운 점을 찾음(frac 단조 → 최근접 탐색)
     const targetFrac = (mx - S.pad.l)/(S.w - S.pad.l - S.pad.r);
@@ -936,7 +987,7 @@ function makeChart(ids){
   });
 
   return {
-    render(curve, dates, estRange){ S.data = curve; S.dates = dates; S.estRange = estRange || null; layout(); base(); },
+    render(curve, dates, estRange, slTs){ S.data = curve; S.dates = dates; S.estRange = estRange || null; S.sl = Array.isArray(slTs) ? slTs : []; layout(); base(); },
     redraw(){ if(S.data){ layout(); base(); } }
   };
 }
