@@ -118,7 +118,7 @@ body[data-lang="ko"]{font-family:'Noto Sans KR','Outfit',sans-serif}
 .track-meta .cell.mret .l{font-weight:700;color:var(--ink)}
 .track-meta .cell.mret .v{font-weight:800}
 .track-meta .cell.mret .v .v-sub.au{color:var(--gold);font-weight:600}
-#tBalFA .v-sub.au,#tBalL .v-sub.au{color:var(--gold);font-weight:600}
+#tBalFA .v-sub.au,#tBalL .v-sub.au,#tBalLG .v-sub.au{color:var(--gold);font-weight:600}
 .track-chart-card{padding:26px;display:flex;flex-direction:column}
 .track-chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .track-chart-head h3{font-size:1.05rem}
@@ -406,8 +406,37 @@ section[hidden]{display:none!important}
     </div>
   </div>
 
+  <!-- (2026-12-17 더쿠님) CENTROID 세 번째 카드: 두 번째 카드와 같은 data_2103.json, 차트 세로축만 로그 눈금 -->
+  <div class="track-wrap" style="margin-top:24px">
+    <div class="glass track-hero">
+      <div class="track-live sim"><span class="sim-dot"></span><span data-i18n="track.livelabelLG">CENTROID Strategy · Since Mar 2021 · Log scale</span></div>
+      <div class="track-headline">
+        <div class="track-equity font-digit" id="tEquityLG">$10,000.00</div>
+        <div class="track-pnl font-digit" id="tPnlLG">+$0.00</div>
+      </div>
+      <div class="track-meta">
+        <div class="cell"><div class="l" data-i18n="track.m1">Balance</div><div class="v font-digit" id="tBalLG">$10,000</div></div>
+        <div class="cell mret"><div class="l" data-i18n="track.m3" id="tMonthlyLabLG">Rate of Return</div><div class="v font-digit" id="tMonthlyLG">+0.0%</div></div>
+        <div class="cell"><div class="l" data-i18n="track.m6">Avg profit per take-profit</div><div class="v font-digit"><span id="tAvgTpLG">$0.00</span> <span class="v-sub" id="tAvgDetLG"></span></div></div>
+        <div class="cell"><div class="l" data-i18n="track.mdd">Max drawdown</div><div class="v font-digit"><span id="tMddLG">0.00%</span> <span class="v-sub" id="tSlLG"></span></div></div>
+      </div>
+    </div>
+    <div class="glass track-chart-card">
+      <div class="track-chart-head">
+        <h3 id="chartTitleLG">Equity curve</h3>
+      </div>
+      <div class="chart-box">
+        <canvas id="chartLG"></canvas>
+        <div class="chart-tip chart-tip-top" id="tipBalLG"></div>
+        <div class="chart-tip chart-tip-bot" id="tipDateLG"></div>
+        <div class="chart-start" id="chartStartLG"></div>
+        <div class="chart-now" id="chartNowLG"></div>
+      </div>
+    </div>
+  </div>
+
   <p class="track-foot" data-i18n="track.foot">The first card (since 2026-01-01) is a SIMULATION, not a real account. It runs the current strategy (v30) on a virtual $10,000 balance starting 2026-01-01: until 2026-12-14 it was re-calculated on historical market prices, and since then it is calculated on live market prices as they come in. The strategy was designed using market data up to Aug 2026, so the Jan–Aug 2026 part overlaps its design data and may look better than a truly out-of-sample result. Fill prices are 5-minute perpetual-futures candles from the exchange the bot actually trades on (Lighter), and stop-loss, take-profit and entry checks inside each 5-minute candle use Lighter 1-minute candles; some signals (30-day and 200-day averages, funding) use Binance data. It includes a 0.005% execution cost per trade and measured exchange funding, but no real orders are placed, so real fills, outages and operator decisions are not reflected. Real-account results can differ materially. Past or simulated performance has no statistical significance and does not guarantee future returns. Crypto derivatives trading involves a risk of losing your entire principal.</p>
-  <p class="track-foot" data-i18n="track.footL" style="margin-top:12px">The second card (since 2021-03-01) runs the same strategy (v30) on a virtual $10,000 balance from 2021-03-01 to 2026-12-16 (UTC), re-calculated once on historical market prices; it is a fixed snapshot, not updated every 5 minutes. Lighter did not exist for most of this period, so prices are Binance perpetual-futures 5-minute candles, and stop-loss, take-profit and entry checks inside each candle use 5-second steps built from Binance 1-second data. Funding is Lighter's measured funding from Feb 2025 and estimates from other exchanges before that. It includes a 0.005% execution cost per trade. The strategy was designed using market data up to Aug 2026, so almost this whole period is its design data, and the result will look better than a truly out-of-sample one.</p>
+  <p class="track-foot" data-i18n="track.footL" style="margin-top:12px">The second and third cards (since 2021-03-01) show the same calculation; the third draws its chart on a log scale, so equal percentage moves look the same size at any balance. This calculation runs the same strategy (v30) on a virtual $10,000 balance from 2021-03-01 to 2026-12-16 (UTC), re-calculated once on historical market prices; it is a fixed snapshot, not updated every 5 minutes. Lighter did not exist for most of this period, so prices are Binance perpetual-futures 5-minute candles, and stop-loss, take-profit and entry checks inside each candle use 5-second steps built from Binance 1-second data. Funding is Lighter's measured funding from Feb 2025 and estimates from other exchanges before that. It includes a 0.005% execution cost per trade. The strategy was designed using market data up to Aug 2026, so almost this whole period is its design data, and the result will look better than a truly out-of-sample one.</p>
 </section>
 
 <!-- INTERFACE -->
@@ -600,7 +629,7 @@ const I18N = {
     "track.eyebrow":"Simulated Track Record","track.title":"Our strategies, simulated","track.simnote":"⚠️ These are simulations on a virtual $10,000 balance — not real accounts. No real orders are placed.",
     "track.livelabelB":"SIMULATED · CENTROID Strategy (not a real account)","track.livelabelF":"SIMULATED · FRONTIER Strategy (not a real account)","track.livelabelFA":"CENTROID Strategy","track.m1":"Balance","track.m1init":"Initial","track.m1now":"Now","track.m3ann":"Annual","track.m2":"Days running","track.m3":"Rate of Return","track.m3conv":" (conv.)","track.m3win":" (Last 30D)","track.m3avg":"All-Time","track.m3avgmon":" (Avg Monthly)","track.m4":"Strategy","track.m5":"Take-profits / Stop-losses","track.m6":"Avg profit per take-profit","track.mdd":"Max drawdown","track.sl":"SL",
     "track.chart":"CRUISE strategy's Balance (Running for 13 days)","track.since":"since 2026.07.06",
-    "track.footL":"The second card (since 2021-03-01) runs the same strategy (v30) on a virtual $10,000 balance from 2021-03-01 to 2026-12-16 (UTC), re-calculated once on historical market prices; it is a fixed snapshot, not updated every 5 minutes. Lighter did not exist for most of this period, so prices are Binance perpetual-futures 5-minute candles, and stop-loss, take-profit and entry checks inside each candle use 5-second steps built from Binance 1-second data. Funding is Lighter's measured funding from Feb 2025 and estimates from other exchanges before that. It includes a 0.005% execution cost per trade. The strategy was designed using market data up to Aug 2026, so almost this whole period is its design data, and the result will look better than a truly out-of-sample one.","track.livelabelL":"CENTROID Strategy · Since Mar 2021","track.foot":"The first card (since 2026-01-01) is a SIMULATION, not a real account. It runs the current strategy (v30) on a virtual $10,000 balance starting 2026-01-01: until 2026-12-14 it was re-calculated on historical market prices, and since then it is calculated on live market prices as they come in. The strategy was designed using market data up to Aug 2026, so the Jan–Aug 2026 part overlaps its design data and may look better than a truly out-of-sample result. Fill prices are 5-minute perpetual-futures candles from the exchange the bot actually trades on (Lighter), and stop-loss, take-profit and entry checks inside each 5-minute candle use Lighter 1-minute candles; some signals (30-day and 200-day averages, funding) use Binance data. It includes a 0.005% execution cost per trade and measured exchange funding, but no real orders are placed, so real fills, outages and operator decisions are not reflected. Real-account results can differ materially. Past or simulated performance has no statistical significance and does not guarantee future returns. Crypto derivatives trading involves a risk of losing your entire principal.",
+    "track.footL":"The second and third cards (since 2021-03-01) show the same calculation; the third draws its chart on a log scale, so equal percentage moves look the same size at any balance. This calculation runs the same strategy (v30) on a virtual $10,000 balance from 2021-03-01 to 2026-12-16 (UTC), re-calculated once on historical market prices; it is a fixed snapshot, not updated every 5 minutes. Lighter did not exist for most of this period, so prices are Binance perpetual-futures 5-minute candles, and stop-loss, take-profit and entry checks inside each candle use 5-second steps built from Binance 1-second data. Funding is Lighter's measured funding from Feb 2025 and estimates from other exchanges before that. It includes a 0.005% execution cost per trade. The strategy was designed using market data up to Aug 2026, so almost this whole period is its design data, and the result will look better than a truly out-of-sample one.","track.livelabelL":"CENTROID Strategy · Since Mar 2021","track.livelabelLG":"CENTROID Strategy · Since Mar 2021 · Log scale","track.foot":"The first card (since 2026-01-01) is a SIMULATION, not a real account. It runs the current strategy (v30) on a virtual $10,000 balance starting 2026-01-01: until 2026-12-14 it was re-calculated on historical market prices, and since then it is calculated on live market prices as they come in. The strategy was designed using market data up to Aug 2026, so the Jan–Aug 2026 part overlaps its design data and may look better than a truly out-of-sample result. Fill prices are 5-minute perpetual-futures candles from the exchange the bot actually trades on (Lighter), and stop-loss, take-profit and entry checks inside each 5-minute candle use Lighter 1-minute candles; some signals (30-day and 200-day averages, funding) use Binance data. It includes a 0.005% execution cost per trade and measured exchange funding, but no real orders are placed, so real fills, outages and operator decisions are not reflected. Real-account results can differ materially. Past or simulated performance has no statistical significance and does not guarantee future returns. Crypto derivatives trading involves a risk of losing your entire principal.",
     "track.disLabel":"DISCONNECTED · CRUISE Strategy","track.disBadge":"DISCONNECTED","track.disDays":"13 days",
     "nav.iface":"Interface",
     "iface.eyebrow":"The Interface","iface.title":"Your bot lives in Telegram",
@@ -650,7 +679,7 @@ const I18N = {
     "track.eyebrow":"모의 운용 기록","track.title":"전략 모의 운용 성과","track.simnote":"⚠️ 가상 잔고 $10,000로 계산한 모의 운용이며, 실계좌가 아닙니다. 실제 주문은 나가지 않습니다.",
     "track.livelabelB":"모의 운용 · CENTROID 전략 (실계좌 아님)","track.livelabelF":"모의 운용 · FRONTIER 전략 (실계좌 아님)","track.livelabelFA":"CENTROID 전략","track.m1":"잔고","track.m1init":"초기","track.m1now":"현재","track.m3ann":"연간","track.m2":"가동 일수","track.m3":"수익률","track.m3conv":" (환산)","track.m3win":" (최근 30일)","track.m3avg":"전기간","track.m3avgmon":" (평균 월수익)","track.m4":"전략","track.m5":"익절 / 손절 횟수","track.m6":"익절당 평균 수익","track.mdd":"최대 낙폭","track.sl":"손절",
     "track.chart":"CRUISE(순항형) 전략 잔고 (가동 13일)","track.since":"2026.07.06 부터",
-    "track.footL":"두 번째 카드(2021-03-01 시작)는 같은 전략(v30)을 가상 잔고 $10,000로 2021-03-01부터 2026-12-16(UTC)까지 지난 시세로 한 번 계산한 고정 결과이며, 5분마다 갱신되지 않습니다. 이 기간 대부분은 라이터가 없던 때라 가격은 바이낸스 무기한 선물 5분봉이고, 봉 안의 손절·익절·진입 판정은 바이낸스 1초봉으로 만든 5초 간격으로 합니다. 펀딩은 2025-02부터 라이터 실측, 그 전은 다른 거래소 기준 추정치입니다. 거래마다 체결 비용 0.005%를 반영합니다. 전략은 2026-08까지의 시세로 설계되어 이 기간 거의 전부가 설계에 쓴 데이터이므로, 실제보다 좋게 나왔을 수 있습니다.","track.livelabelL":"CENTROID 전략 · 2021-03 시작","track.foot":"첫 번째 카드(2026-01-01 시작)는 실계좌가 아닌 모의 운용입니다. 현재 전략(v30)을 가상 잔고 $10,000로 2026-01-01부터 계산했으며, 2026-12-14까지는 지난 시세로 다시 계산한 결과이고 그 이후는 실시간 시세로 이어서 계산합니다. 전략은 2026-08까지의 시세로 설계되어, 2026-01~08 구간은 설계에 쓴 데이터와 겹쳐 실제보다 좋게 나왔을 수 있습니다. 체결 가격은 실제 운용 거래소(라이터)의 무기한 선물 5분봉이고 5분봉 안의 손절·익절·진입 판정은 라이터 1분봉으로 하며, 일부 신호(30일선·200일선·펀딩)는 바이낸스 기준입니다. 거래마다 체결 비용 0.005%와 거래소 실측 펀딩은 반영하지만, 실제 주문은 나가지 않아 실제 체결·장애·운영 판단은 반영되지 않습니다. 실계좌 결과와 크게 다를 수 있습니다. 과거·모의 성과는 통계적 유의성이 없으며 미래 수익을 보장하지 않습니다. 암호화폐 파생상품 거래는 원금 전액을 잃을 위험이 있습니다.",
+    "track.footL":"두 번째와 세 번째 카드(2021-03-01 시작)는 같은 계산이며, 세 번째 카드는 차트 세로축을 로그 눈금으로 그려 잔고 크기와 상관없이 같은 비율의 오르내림이 같은 높이로 보입니다. 이 계산은 같은 전략(v30)을 가상 잔고 $10,000로 2021-03-01부터 2026-12-16(UTC)까지 지난 시세로 한 번 계산한 고정 결과이며, 5분마다 갱신되지 않습니다. 이 기간 대부분은 라이터가 없던 때라 가격은 바이낸스 무기한 선물 5분봉이고, 봉 안의 손절·익절·진입 판정은 바이낸스 1초봉으로 만든 5초 간격으로 합니다. 펀딩은 2025-02부터 라이터 실측, 그 전은 다른 거래소 기준 추정치입니다. 거래마다 체결 비용 0.005%를 반영합니다. 전략은 2026-08까지의 시세로 설계되어 이 기간 거의 전부가 설계에 쓴 데이터이므로, 실제보다 좋게 나왔을 수 있습니다.","track.livelabelL":"CENTROID 전략 · 2021-03 시작","track.livelabelLG":"CENTROID 전략 · 2021-03 시작 · 로그 눈금","track.foot":"첫 번째 카드(2026-01-01 시작)는 실계좌가 아닌 모의 운용입니다. 현재 전략(v30)을 가상 잔고 $10,000로 2026-01-01부터 계산했으며, 2026-12-14까지는 지난 시세로 다시 계산한 결과이고 그 이후는 실시간 시세로 이어서 계산합니다. 전략은 2026-08까지의 시세로 설계되어, 2026-01~08 구간은 설계에 쓴 데이터와 겹쳐 실제보다 좋게 나왔을 수 있습니다. 체결 가격은 실제 운용 거래소(라이터)의 무기한 선물 5분봉이고 5분봉 안의 손절·익절·진입 판정은 라이터 1분봉으로 하며, 일부 신호(30일선·200일선·펀딩)는 바이낸스 기준입니다. 거래마다 체결 비용 0.005%와 거래소 실측 펀딩은 반영하지만, 실제 주문은 나가지 않아 실제 체결·장애·운영 판단은 반영되지 않습니다. 실계좌 결과와 크게 다를 수 있습니다. 과거·모의 성과는 통계적 유의성이 없으며 미래 수익을 보장하지 않습니다. 암호화폐 파생상품 거래는 원금 전액을 잃을 위험이 있습니다.",
     "track.disLabel":"DISCONNECTED · 순항형(CRUISE) 전략","track.disBadge":"연결해제","track.disDays":"13일",
     "nav.iface":"인터페이스",
     "iface.eyebrow":"인터페이스","iface.title":"봇은 텔레그램 안에서 돌아갑니다",
@@ -771,11 +800,12 @@ const fmtPct = (n) => (n>=0?"+":"") + n.toFixed(2) + "%";
 const CARD_IDS = {
   FRONTIER: {name:"FRONTIER",equity:"tEquityF",pnl:"tPnlF",monthly:"tMonthlyF",monthlyLab:"tMonthlyLabF",avgtp:"tAvgTpF",avgtpDet:"tAvgDetF",maxdd:"tMddF",sl:"tSlF",title:"chartTitleF",canvas:"chartF",tipBal:"tipBalF",tipDate:"tipDateF",start:"chartStartF",now:"chartNowF"},
   FRONTIER_A: {name:"CENTROID",equity:"tEquityFA",pnl:"tPnlFA",monthly:"tMonthlyFA",bal:"tBalFA",monthlyLab:"tMonthlyLabFA",avgtp:"tAvgTpFA",avgtpDet:"tAvgDetFA",maxdd:"tMddFA",sl:"tSlFA",title:"chartTitleFA",canvas:"chartFA",tipBal:"tipBalFA",tipDate:"tipDateFA",start:"chartStartFA",now:"chartNowFA"},
-  L2103: {name:"CENTROID",equity:"tEquityL",pnl:"tPnlL",monthly:"tMonthlyL",bal:"tBalL",monthlyLab:"tMonthlyLabL",avgtp:"tAvgTpL",avgtpDet:"tAvgDetL",maxdd:"tMddL",sl:"tSlL",title:"chartTitleL",canvas:"chartL",tipBal:"tipBalL",tipDate:"tipDateL",start:"chartStartL",now:"chartNowL",ymd:true,slNoStack:true}
+  L2103: {name:"CENTROID",equity:"tEquityL",pnl:"tPnlL",monthly:"tMonthlyL",bal:"tBalL",monthlyLab:"tMonthlyLabL",avgtp:"tAvgTpL",avgtpDet:"tAvgDetL",maxdd:"tMddL",sl:"tSlL",title:"chartTitleL",canvas:"chartL",tipBal:"tipBalL",tipDate:"tipDateL",start:"chartStartL",now:"chartNowL",ymd:true,slNoStack:true},
+  L2103LOG: {name:"CENTROID",data:"L2103",log:true,equity:"tEquityLG",pnl:"tPnlLG",monthly:"tMonthlyLG",bal:"tBalLG",monthlyLab:"tMonthlyLabLG",avgtp:"tAvgTpLG",avgtpDet:"tAvgDetLG",maxdd:"tMddLG",sl:"tSlLG",title:"chartTitleLG",canvas:"chartLG",tipBal:"tipBalLG",tipDate:"tipDateLG",start:"chartStartLG",now:"chartNowLG",ymd:true,slNoStack:true}   // 세 번째 카드: L2103 데이터를 로그 눈금으로
 };
 
 function renderCard(key){
-  const d = LIVE[key], ids = CARD_IDS[key];
+  const ids = CARD_IDS[key], d = LIVE[ids.data || key];   // ids.data = 다른 카드 데이터 공유(로그 카드)
   if(!d.ok){
     [ids.equity, ids.monthly, ids.avgtp, ids.maxdd].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = "—"; });
     const balEl0 = ids.bal && document.getElementById(ids.bal);
@@ -848,7 +878,7 @@ function renderCard(key){
   CHARTS[key].render(d.curve, dates, d.estRange, slTs);
 }
 
-function renderTrack(){ renderCard("FRONTIER_A"); renderCard("L2103"); }   /* 2026-12-14 더쿠님: FRONTIER 카드 삭제, CENTROID 만 */  /* CRUISE는 DISCONNECTED 정적카드(renderRetired) */
+function renderTrack(){ renderCard("FRONTIER_A"); renderCard("L2103"); renderCard("L2103LOG"); }   /* 2026-12-14 더쿠님: FRONTIER 카드 삭제, CENTROID 만 */  /* CRUISE는 DISCONNECTED 정적카드(renderRetired) */
 
 function pad2(x){return String(x).padStart(2,"0")}
 function fmtDate(dt){
@@ -894,7 +924,13 @@ function makeChart(ids){
     }
     S.frac = frac;
     S.X = i => pad.l + frac[i]*(w-pad.l-pad.r);
-    S.Y = v => pad.t + (1-(v-min)/((max-min)||1))*(h-pad.t-pad.b);
+    if (ids.log) {                             // 로그 눈금(세 번째 카드): 같은 비율 변화 = 같은 높이
+      const lmin = Math.log(min), lmax = Math.log(max);
+      S.Y = v => pad.t + (1-(Math.log(Math.max(v, 1e-9))-lmin)/((lmax-lmin)||1))*(h-pad.t-pad.b);
+    } else {
+      S.Y = v => pad.t + (1-(v-min)/((max-min)||1))*(h-pad.t-pad.b);
+    }
+    S.ymin = min; S.ymax = max;
     // 손절 동그라미: 1건 = 1개. x = 시각, y = 그 시각의 곡선 높이(앞뒤 점 보간).
     //   가까운 것끼리(x 차이 < SL_GAP) 겹치면 곡선 아래로 SL_GAP 간격으로 쌓음(바닥에 닿으면 위로).
     S.slPts = [];
@@ -933,6 +969,21 @@ function makeChart(ids){
   function base(){                            // redraw curve using stored geometry
     const {ctx,data,X,Y,pad,w,h} = S;
     ctx.clearRect(0,0,w,h);
+    if (ids.log) {                             // 로그 카드 눈금선: 1·2·5 × 10^k (바닥 18px 안은 생략 — 'Since' 글자와 겹침 방지)
+      ctx.save(); ctx.font = "11px 'JetBrains Mono',monospace"; ctx.textBaseline = "bottom";
+      for (let e = Math.floor(Math.log10(S.ymin)); e <= Math.ceil(Math.log10(S.ymax)); e++) {
+        for (const m of [1, 2, 5]) {
+          const v = m * Math.pow(10, e);
+          if (v < S.ymin || v > S.ymax) continue;
+          const y = Y(v); if (y > h - pad.b - 18) continue;
+          ctx.strokeStyle = "rgba(255,255,255,.08)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,.38)";
+          ctx.fillText(v >= 1e6 ? "$" + (v / 1e6) + "M" : "$" + (v / 1e3) + "k", pad.l + 2, y - 2);
+        }
+      }
+      ctx.restore();
+    }
     const grad = ctx.createLinearGradient(0,pad.t,0,h);
     grad.addColorStop(0,`rgba(${FILL},.35)`);
     grad.addColorStop(1,`rgba(${FILL},0)`);
@@ -1014,7 +1065,7 @@ function makeChart(ids){
   };
 }
 
-const CHARTS = { FRONTIER_A: makeChart(CARD_IDS.FRONTIER_A), L2103: makeChart(CARD_IDS.L2103) };
+const CHARTS = { FRONTIER_A: makeChart(CARD_IDS.FRONTIER_A), L2103: makeChart(CARD_IDS.L2103), L2103LOG: makeChart(CARD_IDS.L2103LOG) };
 
 /* ── DISCONNECTED CRUISE — 매니저봇 CRUISE 최종($10,288.28) 스냅샷으로 고정(AVENGERS 전환 전 은퇴) ── */
 const RETIRED_CURVE = [10000,10016.17,10016.17,10022.4,10022.4,10024.22,10046.07,10058.69,10058.65,10058.65,10058.65,10058.65,10064.1,10072.1,10075.35,10079.49,10099.4,10097.98,10109.09,10109.09,10109.09,10108.15,10110.78,10108.56,10081.35,10120.97,10123.15,10128.03,10140.77,10144,10141.01,10145.4,10144.94,10147.88,10130.86,10118.79,10170.42,10165.84,10179.94,10178.93,10148.16,10152.95,10142.64,10210.21,10214.95,10228.11,10227.87,10231.38,10247.45,10254.33,10260.17,10258.87,10160.9,10152.35,10175.04,10158.36,10150.81,9946.82,10013.19,9989.19,9977.57,9990.12,10104.29,10177.84,10188.32,10178.73,10204.98,10207.86,10243.9,10270.57,10238.43,10254.68,10257.23,10251.26,10235.62,10237.17,10230.75,10267.03,10274.8,10288.28];
@@ -1118,7 +1169,7 @@ function renderAll(){ renderTrack(); renderFee(); renderCalc(); }
   resize(); tick();
 })();
 
-window.addEventListener("resize",()=>{ CHARTS.FRONTIER_A.redraw(); CHARTS.L2103.redraw(); });
+window.addEventListener("resize",()=>{ CHARTS.FRONTIER_A.redraw(); CHARTS.L2103.redraw(); CHARTS.L2103LOG.redraw(); });
 
 /* ===================== INIT ===================== */
 applyLang("en");
